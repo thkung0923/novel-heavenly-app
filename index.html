@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>天庭App：我靠借功力裝逼逆天改命 - 線上閱讀</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #1a1a2e;
+      --bg-sidebar: #16213e;
+      --bg-content: #0f3460;
+      --text: #e0e0e0;
+      --text-muted: #8899aa;
+      --accent: #e94560;
+      --accent-hover: #ff6b81;
+      --border: #1a3a5c;
+      --chapter-hover: #1a3a5c;
+      --chapter-active: #e94560;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Microsoft JhengHei', '微軟正黑體', 'PingFang TC', 'Noto Sans TC', sans-serif;
+      font-size: 18px;
+      line-height: 1.9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-sidebar);
+      border-bottom: 2px solid var(--accent);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: var(--accent);
+      letter-spacing: 2px;
+    }
+
+    .status-badge {
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    #menu-toggle {
+      display: none;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .nav-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: var(--bg-content);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .nav-btn:disabled { opacity: 0.4; cursor: default; }
+
+    #chapter-counter {
+      color: var(--text-muted);
+      font-size: 14px;
+      min-width: 80px;
+      text-align: center;
+    }
+
+    /* Layout */
+    .main-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 300px;
+      min-width: 300px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      height: calc(100vh - 64px);
+      position: sticky;
+      top: 64px;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      font-weight: bold;
+      color: var(--accent);
+      font-size: 16px;
+    }
+
+    .chapter-list {
+      list-style: none;
+    }
+
+    .chapter-list li {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .chapter-list a {
+      display: block;
+      padding: 10px 16px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .chapter-list a:hover {
+      background: var(--chapter-hover);
+      color: var(--text);
+    }
+    .chapter-list a.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    /* Content */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      height: calc(100vh - 64px);
+      padding: 40px;
+    }
+
+    .content-inner {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    #chapter-title {
+      font-size: 28px;
+      color: var(--accent);
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+      line-height: 1.4;
+    }
+
+    #chapter-content {
+      font-size: 18px;
+      line-height: 2;
+    }
+
+    #chapter-content p {
+      margin-bottom: 1em;
+      text-indent: 2em;
+    }
+
+    #chapter-content h1, #chapter-content h2, #chapter-content h3 {
+      color: var(--accent);
+      margin: 1.5em 0 0.8em;
+    }
+
+    #chapter-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2em 0;
+    }
+
+    #chapter-content blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 16px;
+      margin: 1em 0;
+      color: var(--text-muted);
+    }
+
+    #chapter-content strong {
+      color: var(--accent-hover);
+    }
+
+    /* Welcome screen */
+    .welcome {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-muted);
+    }
+    .welcome h2 { color: var(--accent); font-size: 28px; margin-bottom: 16px; }
+    .welcome p { font-size: 16px; margin-bottom: 8px; }
+
+    /* Bottom nav */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Scroll to top */
+    #scroll-top {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 44px;
+      height: 44px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+      transition: background 0.2s;
+    }
+    #scroll-top:hover { background: var(--accent-hover); }
+    #scroll-top.visible { display: flex; }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      #menu-toggle { display: block; }
+
+      .sidebar {
+        position: fixed;
+        left: -300px;
+        top: 0;
+        height: 100vh;
+        z-index: 300;
+        transition: left 0.3s;
+      }
+      .sidebar.open {
+        left: 0;
+      }
+
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 250;
+      }
+      .sidebar-overlay.open { display: block; }
+
+      .content-area {
+        height: calc(100vh - 64px);
+        padding: 24px 16px;
+      }
+
+      h1 { font-size: 16px; }
+      #chapter-title { font-size: 22px; }
+      #chapter-content { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <button id="menu-toggle" onclick="toggleSidebar()">&#9776; 目錄</button>
+    <h1>天庭App：借功逆天</h1>
+    <span class="status-badge">連載中 &#183; 30章</span>
+  </div>
+  <div class="nav-controls">
+    <button class="nav-btn" id="prev-btn" onclick="navigate(-1)" disabled>&laquo; 上一章</button>
+    <span id="chapter-counter">-</span>
+    <button class="nav-btn" id="next-btn" onclick="navigate(1)" disabled>下一章 &raquo;</button>
+  </div>
+</header>
+
+<div class="main-layout">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">&#128214; 章節目錄（30章）</div>
+    <ul class="chapter-list" id="chapter-list"></ul>
+  </nav>
+  <main class="content-area" id="content-area">
+    <div class="content-inner">
+      <div class="welcome" id="welcome">
+        <h2>天庭App：我靠借功力裝逼逆天改命</h2>
+        <p>卷一 &#183; 30 章 &#183; 連載中</p>
+        <p style="margin-top: 24px; color: #e94560;">&#8592; 從左側目錄選擇章節開始閱讀</p>
+      </div>
+      <h2 id="chapter-title" style="display:none"></h2>
+      <div id="chapter-content"></div>
+      <div class="bottom-nav" id="bottom-nav" style="display:none">
+        <button class="nav-btn" id="prev-btn-b" onclick="navigate(-1)">&laquo; 上一章</button>
+        <span id="chapter-counter-b"></span>
+        <button class="nav-btn" id="next-btn-b" onclick="navigate(1)">下一章 &raquo;</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<button id="scroll-top" onclick="document.getElementById('content-area').scrollTo({top:0,behavior:'smooth'})">&#8679;</button>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+const chapters = [
+  "第01章_996的第1096天.md",
+  "第02章_靈根鑑定：您的靈根評分為0.md",
+  "第03章_天庭App新手教學：你欠我們錢了.md",
+  "第04章_仙道補習班招生說明會.md",
+  "第05章_人生第一筆法力貸.md",
+  "第06章_補習班第一天：歡迎來到內卷地獄.md",
+  "第07章_薛半仙的第七次金丹失敗史.md",
+  "第08章_遭遇天才：崑崙第一廢物.md",
+  "第09章_三小時大乘：打臉直播全程.md",
+  "第10章_打賞暴漲，我成仙界網紅了.md",
+  "第11章_還款日：壽元少了三年.md",
+  "第12章_王胖子的靈石炒股大計.md",
+  "第13章_林小糖的修煉計劃書.md",
+  "第14章_仙界直播第二場：美食測評.md",
+  "第15章_薛半仙的第八次金丹挑戰.md",
+  "第16章_法力貸逾期警告.md",
+  "第17章_雷震子登場.md",
+  "第18章_第一次正式修煉.md",
+  "第19章_補習班期中考試.md",
+  "第20章_崑崙集團的邀請.md",
+  "第21章_仙界股市大崩盤前夜.md",
+  "第22章_第一次真正的戰鬥.md",
+  "第23章_林小糖發現了秘密.md",
+  "第24章_雷震子的真實故事.md",
+  "第25章_法力貸的第一個大危機.md",
+  "第26章_卷一高潮：天庭財務部動了.md",
+  "第27章_卷一尾聲：我究竟欠了多少.md",
+  "第28章_肖半仙的新課題.md",
+  "第29章_仙界直播百萬粉絲.md",
+  "第30章_卷一大反轉：真相的開端.md"
+];
+
+let currentIndex = -1;
+const cache = {};
+
+function getDisplayName(filename) {
+  return filename.replace('.md', '').replace(/_/g, ' ');
+}
+
+function init() {
+  const list = document.getElementById('chapter-list');
+  chapters.forEach((ch, i) => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.textContent = getDisplayName(ch);
+    a.dataset.index = i;
+    a.onclick = () => loadChapter(i);
+    li.appendChild(a);
+    list.appendChild(li);
+  });
+
+  const hash = location.hash.replace('#', '');
+  if (hash) {
+    const idx = parseInt(hash) - 1;
+    if (idx >= 0 && idx < chapters.length) loadChapter(idx);
+  }
+}
+
+async function loadChapter(index) {
+  if (index < 0 || index >= chapters.length) return;
+  currentIndex = index;
+
+  const filename = chapters[index];
+  const title = getDisplayName(filename);
+
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('chapter-title').style.display = 'block';
+  document.getElementById('chapter-title').textContent = title;
+  document.getElementById('bottom-nav').style.display = 'flex';
+
+  document.querySelectorAll('.chapter-list a').forEach(a => a.classList.remove('active'));
+  const activeLink = document.querySelector(`.chapter-list a[data-index="${index}"]`);
+  if (activeLink) {
+    activeLink.classList.add('active');
+    activeLink.scrollIntoView({ block: 'nearest' });
+  }
+
+  updateNav();
+  location.hash = index + 1;
+
+  const contentEl = document.getElementById('chapter-content');
+  if (cache[filename]) {
+    contentEl.innerHTML = cache[filename];
+  } else {
+    contentEl.innerHTML = '<div class="loading">載入中...</div>';
+    try {
+      const resp = await fetch(encodeURI(filename));
+      if (!resp.ok) throw new Error('載入失敗');
+      const md = await resp.text();
+      const html = marked.parse(md);
+      cache[filename] = html;
+      contentEl.innerHTML = html;
+    } catch (e) {
+      contentEl.innerHTML = `<div class="loading">載入失敗：${e.message}</div>`;
+    }
+  }
+
+  document.getElementById('content-area').scrollTo({ top: 0 });
+
+  if (window.innerWidth <= 768) toggleSidebar(false);
+}
+
+function navigate(dir) {
+  loadChapter(currentIndex + dir);
+}
+
+function updateNav() {
+  const hasPrev = currentIndex > 0;
+  const hasNext = currentIndex < chapters.length - 1;
+  document.getElementById('prev-btn').disabled = !hasPrev;
+  document.getElementById('next-btn').disabled = !hasNext;
+  document.getElementById('prev-btn-b').disabled = !hasPrev;
+  document.getElementById('next-btn-b').disabled = !hasNext;
+  const counter = `${currentIndex + 1} / ${chapters.length}`;
+  document.getElementById('chapter-counter').textContent = counter;
+  document.getElementById('chapter-counter-b').textContent = counter;
+}
+
+function toggleSidebar(forceState) {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  const isOpen = typeof forceState === 'boolean' ? !forceState : sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', !isOpen);
+  overlay.classList.toggle('open', !isOpen);
+}
+
+document.getElementById('content-area').addEventListener('scroll', function() {
+  document.getElementById('scroll-top').classList.toggle('visible', this.scrollTop > 300);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') navigate(-1);
+  if (e.key === 'ArrowRight') navigate(1);
+});
+
+init();
+</script>
+</body>
+</html>
